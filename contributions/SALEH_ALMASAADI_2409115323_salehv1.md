@@ -6,7 +6,7 @@ Presented the project.
 
 ## What I contributed
 
-* Prepared and gave the presentation using the presenter script.
+* Prepared and gave the presentation during class.
 * Practised explaining each cleaning step and each chart.
 
 ## Commits
