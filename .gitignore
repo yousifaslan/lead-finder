@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+.DS_Store
+
+# Secrets: the Telegram bot token and the people who pressed Start
+.env
+data/subscribers.json
+
+# Created while running, not needed on GitHub
+data/alerts.log
+data/*.csv
+!data/quarantine.csv
+data/*.csv.html
+
+# Presentation work files (the slides are submitted separately)
+slides/

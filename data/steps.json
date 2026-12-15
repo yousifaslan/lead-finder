@@ -1,0 +1,361 @@
+{
+ "raw_rows": 649,
+ "raw_columns": 15,
+ "kept": 403,
+ "quarantined": 246,
+ "with_phone": 339,
+ "with_website": 212,
+ "steps": [
+  {
+   "title": "Read the id and location from the link",
+   "problem": "Google gives no id or coordinates column; they are hidden inside the place link.",
+   "effect": "Without an id we cannot find duplicates; without coordinates no map.",
+   "fix": "`str.extract` with named groups pulls `place_id`, `lat` and `lon` out of the link; `pd.to_numeric`.",
+   "rows_before": 649,
+   "rows_after": 649,
+   "changed": 649,
+   "examples": []
+  },
+  {
+   "title": "Remove businesses found twice",
+   "problem": "We search two words per type ('gym' and 'fitness center'); many businesses come back from both.",
+   "effect": "The same gym would be counted and called twice.",
+   "fix": "`duplicated(subset=['place_id'])`. The id is unique per business, so a repeated id is the same place.",
+   "rows_before": 649,
+   "rows_after": 406,
+   "changed": 243,
+   "examples": [
+    [
+     "Teras Cafe",
+     "removed: found twice"
+    ],
+    [
+     "Nazem Cafe",
+     "removed: found twice"
+    ],
+    [
+     "Qubba Concep Esenkent",
+     "removed: found twice"
+    ],
+    [
+     "Coffee House Esenyurt",
+     "removed: found twice"
+    ]
+   ]
+  },
+  {
+   "title": "Quarantine businesses with no name",
+   "problem": "Some results have no name.",
+   "effect": "We cannot contact or recognise them.",
+   "fix": "Mask with `isna()`, move those rows to the quarantine file with the reason.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 0,
+   "examples": []
+  },
+  {
+   "title": "Remove permanently closed businesses",
+   "problem": "Google still lists businesses marked 'Permanently closed'.",
+   "effect": "Calling a business that does not exist.",
+   "fix": "`eq(True)` on the closed flag, `str.contains` on the card text; those rows go to quarantine.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 0,
+   "examples": []
+  },
+  {
+   "title": "Fix names in ALL CAPITALS",
+   "problem": "`AKBULUT FİTNESS SPOR SALONU`: shouting names.",
+   "effect": "Ugly in a sales list; the same name in two cases groups wrong.",
+   "fix": "`str.isupper()` finds them, `str.title()` fixes them. Nuance: Turkish needs `I`→`ı` and `İ`→`i` first, otherwise `'FİTNESS'.title()` gives a wrong letter.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 48,
+   "examples": [
+    [
+     "VEEN CAFE LOUNGE",
+     "Veen Cafe Lounge"
+    ],
+    [
+     "YEMEN KAHVESİ ESENYURT",
+     "Yemen Kahvesi Esenyurt"
+    ],
+    [
+     "CAFE NORİA & 101",
+     "Cafe Noria & 101"
+    ],
+    [
+     "MEYDAN CAFE&RESTAURANT",
+     "Meydan Cafe&Restaurant"
+    ]
+   ]
+  },
+  {
+   "title": "Find chains",
+   "problem": "Big brands have many branches with different names: `MACFit Esenyurt Cumhuriyet`, `MACFit Akbatı`.",
+   "effect": "A marketing agency sells to small businesses, not to MACFit's head office. Branches also share one call-centre phone, so they would be wrongly removed as duplicates.",
+   "fix": "`str.extract` the website domain; `groupby(...).transform('size')` counts it: the same domain 2+ times = one brand with branches. Nuance: Instagram/Facebook links are not a brand's site, and generic names like `Fitness Club` are many different small businesses.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 33,
+   "examples": [
+    [
+     "Coffy Esenyurt Ardıçlı",
+     "chain"
+    ],
+    [
+     "Esenyurt City Center Coffy",
+     "chain"
+    ],
+    [
+     "Nevada Coffee",
+     "chain"
+    ],
+    [
+     "Vens Coffee Co Beylikdüzü",
+     "chain"
+    ]
+   ]
+  },
+  {
+   "title": "Split the address",
+   "problem": "One text: `Address: Talatpaşa, 1015. Sk. no:126, 34510 Esenyurt/İstanbul ` (a label and a space at the end).",
+   "effect": "No postcode or neighbourhood to group by.",
+   "fix": "`str.removeprefix`, `str.strip`, `str.extract` for the postcode; `str.split` + `explode` + `groupby().last()` finds the last part that is not a street or building. Nuance: Rome addresses have no neighbourhood, so the postcode zone (`00186`) is the area.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 406,
+   "examples": [
+    [
+     "Address: Pınar, Ahmet Arif Cd. 229/A, 34517 Esenyurt/İstanbul ",
+     "Pınar, Ahmet Arif Cd. 229/A, 34517 Esenyurt/İstanbul"
+    ],
+    [
+     "Address: Coffee House, Bağlarçeşme, 1109. Sk. 3/A, 34517 Esenyurt/İstanbul ",
+     "Coffee House, Bağlarçeşme, 1109. Sk. 3/A, 34517 Esenyurt/İstanbul"
+    ],
+    [
+     "Address: Pınar, 34517 Esenyurt/İstanbul ",
+     "Pınar, 34517 Esenyurt/İstanbul"
+    ],
+    [
+     "Address: Talatpaşa, Fatih Sultan Mehmet Cd. No:1, 34513 Esenyurt/İstanbul ",
+     "Talatpaşa, Fatih Sultan Mehmet Cd. No:1, 34513 Esenyurt/İstanbul"
+    ]
+   ]
+  },
+  {
+   "title": "Country from the address",
+   "problem": "The phone format depends on the country, but the user may type only `Rome`.",
+   "effect": "Phones could not get their country code.",
+   "fix": "`str.extract` the country name at the end of the address and `map` it to a code; only where it is missing.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 0,
+   "examples": []
+  },
+  {
+   "title": "Ratings from the card text",
+   "problem": "The `stars` field is sometimes not a rating at all: `Wheelchair accessible entrance`. The real rating is in the card text as `5.0` followed by a star icon.",
+   "effect": "Text where a number should be; ratings that cannot be sorted or averaged.",
+   "fix": "`str.extract` the number from the card, `pd.to_numeric(errors='coerce')`. Nuance: `No reviews` stays missing, NOT 0: even famous cafés like Tazza d'Oro show `No reviews` to a scraper, so 0 would be false.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 111,
+   "examples": [
+    [
+     "4.8 stars",
+     "4.8"
+    ],
+    [
+     "4.7 stars",
+     "4.7"
+    ],
+    [
+     "3.9 stars",
+     "3.9"
+    ],
+    [
+     "4.3 stars",
+     "4.3"
+    ]
+   ]
+  },
+  {
+   "title": "Opening hours from the card",
+   "problem": "The hours are free text in the card: `Open · Closes 11 PM`, `Open 24 hours`, `Temporarily closed`.",
+   "effect": "Cannot filter.",
+   "fix": "`str.contains` → `open_24h` and `temporarily_closed` (True/False).",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 21,
+   "examples": []
+  },
+  {
+   "title": "Tidy categories",
+   "problem": "`Gym`, `gym`, `Fitness center` in mixed case.",
+   "effect": "The same category counted as two.",
+   "fix": "`str.strip().str.lower()`.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 405,
+   "examples": [
+    [
+     "Patisserie",
+     "patisserie"
+    ],
+    [
+     "Cafe",
+     "cafe"
+    ],
+    [
+     "Lounge bar",
+     "lounge bar"
+    ],
+    [
+     "Coffee shop",
+     "coffee shop"
+    ]
+   ]
+  },
+  {
+   "title": "One phone format",
+   "problem": "`\\ue0b0\\n0533 545 29 08` (a hidden icon and a new line), `(0212) 560 11 13`, `06 679 8515`.",
+   "effect": "The same number looks different; it cannot be dialled from abroad or compared.",
+   "fix": "Keep digits with `str.replace`, `00`→`+`, add the country code with `map`. Nuance: Italy keeps the 0 after +39 (Rome is +39 06…). A country we do not know is left alone, like a unit with no conversion factor.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 343,
+   "examples": [
+    [
+     "\n0541 507 97 56",
+     "05415079756"
+    ],
+    [
+     "\n0533 911 46 60",
+     "05339114660"
+    ],
+    [
+     "\n0543 277 20 70",
+     "05432772070"
+    ],
+    [
+     "\n0531 320 22 22",
+     "05313202222"
+    ]
+   ]
+  },
+  {
+   "title": "Remove fake phones",
+   "problem": "Filler numbers like `+905555555555`.",
+   "effect": "The business looks reachable but is not.",
+   "fix": "A regex for one digit repeated 6+ times with `str.contains`; those become missing.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 1,
+   "examples": [
+    [
+     "+905540999999",
+     "(missing)"
+    ]
+   ]
+  },
+  {
+   "title": "Reject phones with the wrong length",
+   "problem": "Numbers that are too short or too long for their country.",
+   "effect": "A sales call to a wrong number.",
+   "fix": "Count the digits after the country code and compare with the country's range. Nuance: Turkish `444 8 464` company lines have 7 digits and are kept.",
+   "rows_before": 406,
+   "rows_after": 406,
+   "changed": 0,
+   "examples": []
+  },
+  {
+   "title": "Remove listings with the same phone",
+   "problem": "One business listed twice under two names with one phone.",
+   "effect": "Counted and called twice.",
+   "fix": "`duplicated(subset=['place', 'kind', 'phone'])` after the phones share one format. Chains are skipped.",
+   "rows_before": 406,
+   "rows_after": 403,
+   "changed": 3,
+   "examples": [
+    [
+     "Dejavu Cafe Hookah",
+     "removed: same phone as another listing"
+    ],
+    [
+     "THE BARBER HOUSE | Adnan Taş Erkek Kuaförü",
+     "removed: same phone as another listing"
+    ],
+    [
+     "Deniz İnce - Diş Hekimi",
+     "removed: same phone as another listing"
+    ]
+   ]
+  },
+  {
+   "title": "One website format",
+   "problem": "Google adds tracking (`?utm_source=gmb`); `http` and `https`; capitals in the domain.",
+   "effect": "The same site looks different; ugly links in the list.",
+   "fix": "Regex `str.replace` removes `utm_` parts, `http`→`https`, the domain is lower-cased.",
+   "rows_before": 403,
+   "rows_after": 403,
+   "changed": 86,
+   "examples": [
+    [
+     "http://www.yemenkahvesi.com.tr/",
+     "https://www.yemenkahvesi.com.tr/"
+    ],
+    [
+     "http://www.esengardencafe.com.tr/",
+     "https://www.esengardencafe.com.tr/"
+    ],
+    [
+     "http://www.bonissimo.com/",
+     "https://www.bonissimo.com/"
+    ],
+    [
+     "http://instagram.com/black8prime",
+     "https://instagram.com/black8prime"
+    ]
+   ]
+  },
+  {
+   "title": "Instagram or Facebook is not a website",
+   "problem": "Many businesses put an Instagram or Facebook link as their website.",
+   "effect": "They look like they have a website, but they do not.",
+   "fix": "`str.contains` finds them; they move to a `social` column.",
+   "rows_before": 403,
+   "rows_after": 403,
+   "changed": 17,
+   "examples": [
+    [
+     "https://wa.me/905315422942",
+     "(missing)"
+    ],
+    [
+     "https://instagram.com/black8prime",
+     "(missing)"
+    ],
+    [
+     "https://www.instagram.com/gua.akbati/",
+     "(missing)"
+    ],
+    [
+     "https://www.instagram.com/whiteefitness?igsh=b2o4bXd2MTZnYTZh",
+     "(missing)"
+    ]
+   ]
+  },
+  {
+   "title": "Keep the final columns",
+   "problem": "Working columns (the link, the raw texts) are not needed any more.",
+   "effect": "A cluttered table.",
+   "fix": "Select the final columns in a clear order.",
+   "rows_before": 403,
+   "rows_after": 403,
+   "changed": 4,
+   "examples": []
+  }
+ ]
+}
