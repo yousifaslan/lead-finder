@@ -56,7 +56,7 @@ Every step below is one function in `clean.py`. The numbers come from the last r
 ## 7. Split the address
 - **Problem:** One text: `Address: Talatpaşa, 1015. Sk. no:126, 34510 Esenyurt/İstanbul ` (a label and a space at the end).
 - **What it caused:** No postcode or neighbourhood to group by.
-- **Fix:** `str.removeprefix`, `str.strip`, `str.extract` for the postcode; `str.split` + `explode` + `groupby().last()` finds the last part that is not a street or building. Nuance: Rome addresses have no neighbourhood, so the postcode zone (`00186`) is the area.
+- **Fix:** `str.removeprefix`, `str.strip`, `str.extract` for the postcode; `str.split` + `explode` + `groupby().last()` finds the last part that is not a street or building. When there is no neighbourhood name, the district after the postcode is used (`34488 Başakşehir/İstanbul` → `Başakşehir`). Rome addresses have neither, so the postcode zone (`00186`) is the area.
 - **Result:** 406 changed · rows 406 → 406
   - `Address: Pınar, Ahmet Arif Cd. 229/A, 34517 Esenyurt/İstanbul ` → `Pınar, Ahmet Arif Cd. 229/A, 34517 Esenyurt/İstanbul`
   - `Address: Coffee House, Bağlarçeşme, 1109. Sk. 3/A, 34517 Esenyurt/İstanbul ` → `Coffee House, Bağlarçeşme, 1109. Sk. 3/A, 34517 Esenyurt/İstanbul`
