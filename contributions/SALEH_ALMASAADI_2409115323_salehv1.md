@@ -1,18 +1,18 @@
-Saleh Almasaadi · 2409115323 · @salehv1
+# Saleh Almasaadi · 2409115323 · @salehv1
 
-My role
+## My role
 
 Presented the project.
 
-What I contributed
+## What I contributed
 
-* Prepared and gave the presentation during class.
+* Prepared and gave the presentation using the presenter script.
 * Practised explaining each cleaning step and each chart.
 
-Commits
+## Commits
 
 * Update Saleh’s contribution
 
-What I learned
+## What I learned
 
 How to explain technical work, like data cleaning, to an audience in a short time.
