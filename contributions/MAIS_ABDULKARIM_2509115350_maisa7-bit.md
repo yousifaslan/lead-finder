@@ -1,11 +1,14 @@
 # Mais Abdulkarim · 2509115350 · @maisa7-bit
 
 ## My role
-Presented the project.
+Made the presentation slides together with Nour.
 
 ## What I contributed
-- Prepared and gave the presentation, using the presenter script.
-- Practised the explanation of each cleaning step and each chart.
+- The chart slides: which chart we used and why.
+- The story of the data: which businesses need a website most.
+
+## Commits
+- Update Mais's contribution
 
 ## What I learned
-How to explain technical work, like data cleaning, to an audience in a short time.
+How to choose a chart that tells one clear story.
