@@ -7,6 +7,36 @@ presses **Find**, and gets a clean list: name, category, area, phone, website, r
 The data is scraped from Google Maps, and it is messy. The project cleans it step by step with pandas,
 saves it in SQLite and Parquet, and shows it on a web page.
 
+## Quick start (for the teacher)
+
+You need Python 3.10 or newer and Google Chrome.
+
+```bash
+git clone https://github.com/yousifaslan/lead-finder.git
+cd lead-finder
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open **http://127.0.0.1:8000**. The demo data (6 searches, 403 businesses) is already in the repo.
+Open a demo result at once with these links:
+
+| City, country | Business | Link |
+|---|---|---|
+| Istanbul, Turkey | gym | http://127.0.0.1:8000/?place=Istanbul%2C%20Turkey&kind=gym |
+| Esenyurt, Istanbul, Turkey | gym | http://127.0.0.1:8000/?place=Esenyurt%2C%20Istanbul%2C%20Turkey&kind=gym |
+| Kadıköy, Istanbul, Turkey | dentist | http://127.0.0.1:8000/?place=Kad%C4%B1k%C3%B6y%2C%20Istanbul%2C%20Turkey&kind=dentist |
+| Rome, Italy | cafe | http://127.0.0.1:8000/?place=Rome%2C%20Italy&kind=cafe |
+| Esenyurt | cafe | http://127.0.0.1:8000/?place=Esenyurt&kind=cafe |
+| Istanbul | barber shop | http://127.0.0.1:8000/?place=Istanbul&kind=barber%20shop |
+
+To run a **new search**, type a city and country, choose a business and press **Find**.
+It scrapes Google Maps live and takes 2–4 minutes; the page shows a timer while it works.
+
+To check the cleaned data: `python check_clean.py` (7 checks, all should say PASS).
+
 ## The pipeline
 
 ```
@@ -49,7 +79,7 @@ Every problem and its fix is in **[CLEANING_REPORT.md](CLEANING_REPORT.md)**.
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -62,7 +92,8 @@ python app.py                                               # open http://127.0.
 python pipeline.py add --place "Rome, Italy" --kind dentist  # scrape from the command line, then run everything
 python pipeline.py run                                      # clean + save + alert the data already scraped
 python pipeline.py watch --hours 24                         # scrape every saved search again every 24 hours
-python read_parquet.py                                      # Parquet bonus: read only a few columns and rows
+python read_parquet.py                                      # read only a few columns and rows from the Parquet file
+python check_clean.py                                       # 7 checks that the cleaned data is really clean
 ```
 
 Write the city and the country (`Rome, Italy`), so phone numbers get the right country code.
@@ -110,13 +141,14 @@ charts.py          the 2 matplotlib charts
 app.py             the web page (Flask)
 templates/         the page HTML
 pipeline_page.py   builds pipeline.html
-read_parquet.py    Parquet bonus
+read_parquet.py    reads the Parquet file
+check_clean.py     checks the cleaned data
 data/raw/          the raw scraped results
 ```
 
 ## Limitations
 
-- Google shows at most about 120 results per search word, so very big cities are not complete.
+- Our scraper reads up to 60 results per search word (Google shows about 120 at most), so the data is a sample, not every business in a big city.
 - Google may ask for a CAPTCHA if you search a lot; the scraper then stops.
 - Google hides review counts from automated browsers, so we do not have them.
 - Google can change its page at any time, which can break the scraper.

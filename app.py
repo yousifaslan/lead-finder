@@ -22,7 +22,8 @@ COLUMNS = ["name", "category", "area", "phone", "website", "social", "rating"]
 def businesses(place, kind):
     """The clean businesses of one search, from the SQLite database."""
     try:
-        return database.load("SELECT * FROM businesses WHERE place = ? AND kind = ? ORDER BY name", (place, kind))
+        return database.load("SELECT * FROM businesses WHERE place = ? COLLATE NOCASE AND kind = ? COLLATE NOCASE ORDER BY name",
+                             (place.strip(), kind.strip()))
     except Exception:
         return None
 
