@@ -1,11 +1,18 @@
-# Saleh Almasaadi · 2409115323 · @salehv1
+Saleh Almasaadi · 2409115323 · @salehv1
 
-## My role
-Made the presentation slides together with Nour.
+My role
 
-## What I contributed
-- The charts part of the slides: which chart we used and why.
-- The story of the data: which businesses need a website most.
+Presented the project.
 
-## What I learned
-How to choose a chart that tells one clear story.
+What I contributed
+
+* Prepared and gave the presentation during class.
+* Practised explaining each cleaning step and each chart.
+
+Commits
+
+* Update Saleh’s contribution
+
+What I learned
+
+How to explain technical work, like data cleaning, to an audience in a short time.
