@@ -112,12 +112,16 @@ def split_address(df):
     # The neighbourhood is the last part with no numbers that is not a street, a building or a country.
     parts = text.str.split(", ").explode()
     name_only = ~parts.str.contains(r"\d|\b(?:Cd|Cad|Sk|Sok|Blv|Bulvar|Caddesi|Sokak|Via|Viale|Piazza|Largo|"
-                                    r"Residence|Plaza|Merkezi|Üstü|Italy|Türkiye|Turkey)\b", case=False, na=True)
+                                    r"Residence|Plaza|Merkezi|Üstü|Sokağı|Caddesi|Bulvarı|Italy|Türkiye|Turkey)\b", case=False, na=True)
     neighbourhood = parts[name_only].groupby(level=0).last()
     # 'Talatpaşa Mh. Fatih Sultan Mehmet CD. No:3' -> 'Talatpaşa'
-    mahalle = text.str.extract(r"([A-ZÇĞİÖŞÜ][\wçğıöşü]+) (?:Mah(?:allesi)?|Mh)\b", expand=False)
-    # Rome addresses have no neighbourhood name: the postcode zone (00186) is the area.
-    area = neighbourhood.reindex(df.index).fillna(mahalle).fillna(postcode)
+    # 'Adnan Kahveci Mahallesi' -> 'Adnan Kahveci' (names can have two words)
+    mahalle = text.str.extract(r"((?:[A-ZÇĞİÖŞÜ][\wçğıöşü]+ )?[A-ZÇĞİÖŞÜ][\wçğıöşü]+) (?:Mah(?:allesi)?|Mh)\b",
+                               expand=False)
+    # No neighbourhood name: use the district after the postcode ('34488 Başakşehir/İstanbul' -> 'Başakşehir').
+    district = text.str.extract(r"\b\d{5} ([^/,\d]+?)(?:/|\s*$)", expand=False).str.strip()
+    # Rome addresses have no neighbourhood or district: the postcode zone (00186) is the area.
+    area = mahalle.fillna(neighbourhood.reindex(df.index)).fillna(district).fillna(postcode)
     df = df.assign(address=text, postcode=postcode, area=area)
     return df, int(text.notna().sum()), None
 
